@@ -64,3 +64,94 @@ interpreter = Tapyrus::ScriptInterpreter.new(flags: Tapyrus::STANDARD_SCRIPT_VER
 interpreter.verify_script(script_sig, script_pubkey)
 # if success return true, otherwise false
 ```
+
+# Script Debugger
+
+The `tapyrus-script-debugger` command is available in v0.3.2 and later. This command allows you to check stack transitions while stepping through scripts. This command is still an experimental feature. If you have a case where it does not work well, please report it in an Issue.
+
+## Usage
+
+```
+$ tapyrus-script-debugger
+Enter scriptPubkey: <Enter your scriptPubkey with hex format>
+Enter scriptSig: <Enter your scriptSig with hex format>
+Enter tx: <Enter your tx, if you have a signature verification opcode, like `OP_CHECKSIG`>
+Enter index of the input: <Enter your input index>
+The Script is ready to be executed; you can step execution it by putting the Enter key.
+> 
+```
+
+After entering all of the above, you can step through the scripts in sequence with the Enter key and see the data on the stack as you do so.
+
+Example(P2PKH):
+
+```
+$ tapyrus-script-debugger
+Enter scriptPubkey: 76a914d7a7cd2ba99f7319d83fa5cbd249646d8701791e88ac
+OP_DUP OP_HASH160 d7a7cd2ba99f7319d83fa5cbd249646d8701791e OP_EQUALVERIFY OP_CHECKSIG
+Enter scriptSig: 473044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b012102bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597
+3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597
+Enter tx: 010000000100000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0150c30000000000001976a9147dd164c8fde4679f938ea269c96d135524114b2e88ac00000000
+Enter index of the input: 0
+The Script is ready to be executed; you can step execution it by putting the Enter key.
+> 
+PUSH 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01
++------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                 Current Stack                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+| 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+> 
+PUSH 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597
++------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                 Current Stack                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+| 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597                                                                             |
+| 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+> 
+APPLY OP_DUP
++------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                 Current Stack                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+| 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597                                                                             |
+| 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597                                                                             |
+| 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+> 
+APPLY OP_HASH160
++------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                 Current Stack                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+| d7a7cd2ba99f7319d83fa5cbd249646d8701791e                                                                                                       |
+| 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597                                                                             |
+| 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+> 
+PUSH d7a7cd2ba99f7319d83fa5cbd249646d8701791e
++------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                 Current Stack                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+| d7a7cd2ba99f7319d83fa5cbd249646d8701791e                                                                                                       |
+| d7a7cd2ba99f7319d83fa5cbd249646d8701791e                                                                                                       |
+| 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597                                                                             |
+| 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+> 
+APPLY OP_EQUALVERIFY
++------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                 Current Stack                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+| 02bc64d1b3c5a62ddc2b0f80900db5c2ff707b410126d8e230b1dc19fb6d8fd597                                                                             |
+| 3044022011aca871edd55fca561e78803b30877ea21088dc5aa558e3ba19216a7e0b4e260220711f5a1005d9c1899adce2558843f814f10d496e00ead3564fc03ea4f41fb37b01 |
++------------------------------------------------------------------------------------------------------------------------------------------------+
+> 
+APPLY OP_CHECKSIG
++---------------+
+| Current Stack |
++---------------+
+| 01            |
++---------------+
+> 
+Execution finished.
+```
