@@ -16,7 +16,7 @@ payload = tx.to_payload
 
 # Create transaction
 
-You can also create transactions from scratch with `Bitcoin::Tx`.
+You can also create transactions from scratch with `Tapyrus::Tx`.
 
 ```ruby
 tx = Tapyus::Tx.new
