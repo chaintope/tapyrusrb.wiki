@@ -50,7 +50,7 @@ tx.verify_input_sig(0, script_pubkey)
 => true/false
 
 # show txid
-tx.tixd
+tx.txid
 
 # show hash(txid and tx_hash differ only in endianness)
 tx.tx_hash
